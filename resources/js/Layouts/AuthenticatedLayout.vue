@@ -1,96 +1,168 @@
 <script setup>
 import { ref } from 'vue';
-import Dropdown from '@/Components/Dropdown.vue';
-import DropdownLink from '@/Components/DropdownLink.vue';
-import NavLink from '@/Components/NavLink.vue';
-import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import { Link } from '@inertiajs/vue3';
 
 const showingNavigationDropdown = ref(false);
+
+const navItems = [
+    { label: 'Dashboard', route: 'home', match: 'home', icon: 'home' },
+    { label: 'Target Saya', route: 'tabungan.index', match: 'tabungan.*', icon: 'target' },
+    { label: 'Menabung', route: 'menabung.create', match: 'menabung.*', icon: 'money' },
+    { label: 'Profil', route: 'profile.edit', match: 'profile.edit', icon: 'user' },
+];
+
+const closeMobileMenu = () => {
+    showingNavigationDropdown.value = false;
+};
 </script>
 
 <template>
-    <div class="min-h-screen bg-gray-50">
-        <nav class="border-b border-gray-100 bg-white/90 backdrop-blur sticky top-0 z-40">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="flex h-16 justify-between">
-                    <div class="flex items-center">
-                        <Link :href="route('home')" class="flex items-center font-extrabold tracking-tight text-emerald-700">
-                            Rencana<span class="text-gray-800">Tabungan</span>
-                        </Link>
+    <div class="min-h-screen bg-[#eef8f4] text-slate-900">
+        <div class="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
+            <div class="absolute -left-32 -top-32 h-80 w-80 rounded-full bg-emerald-200/30 blur-3xl"></div>
+            <div class="absolute right-0 top-1/3 h-96 w-96 rounded-full bg-teal-200/20 blur-3xl"></div>
+            <div class="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-lime-100/30 blur-3xl"></div>
+        </div>
 
-                        <div class="hidden sm:ms-10 sm:flex sm:space-x-1">
-                            <NavLink :href="route('home')" :active="route().current('home')">Home</NavLink>
-                            <NavLink :href="route('tabungan.index')" :active="route().current('tabungan.*')">Tabungan</NavLink>
-                            <NavLink :href="route('menabung.create')" :active="route().current('menabung.*')">Menabung</NavLink>
-                        </div>
-                    </div>
+        <!-- Mobile top bar -->
+        <header class="sticky top-0 z-50 border-b border-white/70 bg-[#eef8f4]/90 px-4 py-3 backdrop-blur-xl lg:hidden">
+            <div class="flex items-center justify-between rounded-2xl bg-white/90 px-3 py-2 shadow-[0_10px_35px_rgba(15,118,110,0.08)] ring-1 ring-slate-200/70">
+                <Link :href="route('home')" @click="closeMobileMenu" class="flex items-center gap-3">
+                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-black text-white shadow-lg shadow-emerald-500/20">R</span>
+                    <span class="text-sm font-extrabold tracking-tight text-slate-900">Rencana<span class="text-emerald-600">Tabungan</span></span>
+                </Link>
 
-                    <div class="hidden sm:ms-6 sm:flex sm:items-center">
-                        <Dropdown align="right" width="48">
-                            <template #trigger>
-                                <span class="inline-flex rounded-full">
-                                    <button
-                                        type="button"
-                                        class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 transition hover:bg-emerald-100 focus:outline-none"
-                                    >
-                                        {{ $page.props.auth.user.name }}
-                                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                        </svg>
-                                    </button>
-                                </span>
-                            </template>
-
-                            <template #content>
-                                <DropdownLink :href="route('profile.edit')">Profile</DropdownLink>
-                                <DropdownLink :href="route('logout')" method="post" as="button">Log Out</DropdownLink>
-                            </template>
-                        </Dropdown>
-                    </div>
-
-                    <div class="-me-2 flex items-center sm:hidden">
-                        <button
-                            @click="showingNavigationDropdown = !showingNavigationDropdown"
-                            class="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none"
-                        >
-                            <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                                <path :class="{ hidden: showingNavigationDropdown, 'inline-flex': !showingNavigationDropdown }" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                                <path :class="{ hidden: !showingNavigationDropdown, 'inline-flex': showingNavigationDropdown }" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div :class="{ block: showingNavigationDropdown, hidden: !showingNavigationDropdown }" class="sm:hidden">
-                <div class="space-y-1 pb-3 pt-2">
-                    <ResponsiveNavLink :href="route('home')" :active="route().current('home')">Home</ResponsiveNavLink>
-                    <ResponsiveNavLink :href="route('tabungan.index')" :active="route().current('tabungan.*')">Tabungan</ResponsiveNavLink>
-                    <ResponsiveNavLink :href="route('menabung.create')" :active="route().current('menabung.*')">Menabung</ResponsiveNavLink>
-                </div>
-
-                <div class="border-t border-gray-200 pb-1 pt-4">
-                    <div class="px-4">
-                        <div class="text-base font-medium text-gray-800">{{ $page.props.auth.user.name }}</div>
-                        <div class="text-sm font-medium text-gray-500">{{ $page.props.auth.user.email }}</div>
-                    </div>
-                    <div class="mt-3 space-y-1">
-                        <ResponsiveNavLink :href="route('profile.edit')">Profile</ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('logout')" method="post" as="button">Log Out</ResponsiveNavLink>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        <header v-if="$slots.header" class="bg-gradient-to-r from-emerald-600 to-emerald-500">
-            <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                <slot name="header" />
+                <button
+                    type="button"
+                    @click="showingNavigationDropdown = !showingNavigationDropdown"
+                    class="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700"
+                    aria-label="Buka menu"
+                >
+                    <svg v-if="!showingNavigationDropdown" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                    <svg v-else class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </button>
             </div>
         </header>
 
-        <main>
-            <slot />
-        </main>
+        <transition name="fade">
+            <div v-if="showingNavigationDropdown" class="fixed inset-0 z-40 lg:hidden">
+                <button class="absolute inset-0 bg-slate-950/20 backdrop-blur-[2px]" @click="closeMobileMenu"></button>
+                <aside class="relative h-full w-[82%] max-w-sm bg-[#064e43] p-5 text-white shadow-2xl">
+                    <div class="mb-8 flex items-center gap-3 px-2 pt-2">
+                        <span class="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-400 text-base font-black text-white">R</span>
+                        <div>
+                            <p class="font-extrabold">Rencana<span class="text-emerald-300">Tabungan</span></p>
+                            <p class="text-xs text-emerald-100/70">Kelola tujuanmu dengan rapi</p>
+                        </div>
+                    </div>
+
+                    <nav class="space-y-2">
+                        <Link
+                            v-for="item in navItems"
+                            :key="item.label"
+                            :href="route(item.route)"
+                            @click="closeMobileMenu"
+                            :class="[
+                                'group flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold transition',
+                                route().current(item.match)
+                                    ? 'bg-emerald-400/20 text-white ring-1 ring-emerald-300/10'
+                                    : 'text-emerald-50/65 hover:bg-white/10 hover:text-white'
+                            ]"
+                        >
+                            <span class="grid h-9 w-9 place-items-center rounded-xl bg-white/5 text-emerald-100/70 group-hover:bg-white/10">
+                                <svg v-if="item.icon === 'home'" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-6h5v6"/></svg>
+                                <svg v-else-if="item.icon === 'target'" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 12l5-5"/></svg>
+                                <svg v-else-if="item.icon === 'money'" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M12 3v18M7 8.5C7 6.6 9.2 5 12 5s5 1.6 5 3.5S14.8 12 12 12s-5 1.6-5 3.5S9.2 19 12 19s5-1.6 5-3.5"/></svg>
+                                <svg v-else class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 21a7.5 7.5 0 0115 0"/></svg>
+                            </span>
+                            {{ item.label }}
+                        </Link>
+                    </nav>
+
+                    <div class="absolute bottom-6 left-5 right-5 rounded-2xl bg-white/10 p-4 ring-1 ring-white/10">
+                        <p class="text-xs text-emerald-100/70">Login sebagai</p>
+                        <p class="mt-1 truncate text-sm font-semibold">{{ $page.props.auth.user.name }}</p>
+                    </div>
+                </aside>
+            </div>
+        </transition>
+
+        <div class="relative z-10 flex min-h-screen">
+            <!-- Desktop sidebar -->
+            <aside class="sticky top-0 hidden h-screen w-[255px] shrink-0 p-4 lg:block">
+                <div class="flex h-full flex-col overflow-hidden rounded-[28px] bg-gradient-to-b from-[#075749] via-[#064e43] to-[#043b34] p-4 text-white shadow-[0_25px_70px_rgba(4,78,67,0.22)]">
+                    <Link :href="route('home')" class="flex items-center gap-3 px-2 py-2">
+                        <span class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-base font-black shadow-lg shadow-black/10">R</span>
+                        <div>
+                            <p class="font-extrabold tracking-tight">Rencana<span class="text-emerald-300">Tabungan</span></p>
+                            <p class="text-[10px] text-emerald-100/60">Rencanakan. Tabung. Tercapai.</p>
+                        </div>
+                    </Link>
+
+                    <div class="my-7 h-px bg-white/10"></div>
+
+                    <nav class="space-y-2">
+                        <Link
+                            v-for="item in navItems"
+                            :key="item.label"
+                            :href="route(item.route)"
+                            :class="[
+                                'group flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold transition duration-200',
+                                route().current(item.match)
+                                    ? 'bg-emerald-400/20 text-white shadow-inner ring-1 ring-emerald-300/10'
+                                    : 'text-emerald-50/65 hover:bg-white/10 hover:text-white'
+                            ]"
+                        >
+                            <span :class="['grid h-9 w-9 place-items-center rounded-xl transition', route().current(item.match) ? 'bg-emerald-400/20 text-emerald-200' : 'bg-white/5 text-emerald-100/60 group-hover:bg-white/10']">
+                                <svg v-if="item.icon === 'home'" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-6h5v6"/></svg>
+                                <svg v-else-if="item.icon === 'target'" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 12l5-5"/></svg>
+                                <svg v-else-if="item.icon === 'money'" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M12 3v18M7 8.5C7 6.6 9.2 5 12 5s5 1.6 5 3.5S14.8 12 12 12s-5-1.6-5-3.5S9.2 19 12 19s5-1.6 5-3.5"/></svg>
+                                <svg v-else class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 21a7.5 7.5 0 0115 0"/></svg>
+                            </span>
+                            {{ item.label }}
+                        </Link>
+                    </nav>
+
+                    <div class="mt-auto rounded-2xl bg-white/[0.07] p-3 ring-1 ring-white/10">
+                        <div class="flex items-center gap-3">
+                            <div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-400/20 text-sm font-bold text-emerald-200">
+                                {{ ($page.props.auth.user.name || 'U').charAt(0).toUpperCase() }}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-semibold">{{ $page.props.auth.user.name }}</p>
+                                <p class="truncate text-[11px] text-emerald-100/60">{{ $page.props.auth.user.email }}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 grid grid-cols-2 gap-2">
+                            <Link :href="route('profile.edit')" class="rounded-xl bg-white/10 px-3 py-2 text-center text-xs font-semibold text-emerald-50 transition hover:bg-white/15">Profil</Link>
+                            <Link :href="route('logout')" method="post" as="button" class="rounded-xl bg-emerald-400/15 px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400/25">Keluar</Link>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="min-w-0 flex-1">
+                <main class="px-4 pb-10 pt-5 sm:px-6 lg:px-10 lg:py-8">
+                    <slot name="header" />
+                    <slot />
+                </main>
+            </div>
+        </div>
     </div>
 </template>
+
+<style scoped>
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.2s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+</style>

@@ -2,7 +2,6 @@
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
@@ -24,75 +23,100 @@ const submit = () => {
     <GuestLayout>
         <Head title="Daftar" />
 
-        <h1 class="mb-1 text-center text-xl font-bold text-gray-800">Buat Akun Baru</h1>
-        <p class="mb-6 text-center text-sm text-gray-500">Mulai rencanakan tabunganmu hari ini</p>
+        <div class="auth-heading">
+            <div class="welcome-icon">🌱</div>
+            <div class="auth-title">Mulai perjalananmu</div>
+            <p class="auth-subtitle">
+                Buat akun dan mulai susun target tabunganmu hari ini.
+            </p>
+        </div>
 
-        <form @submit.prevent="submit" class="space-y-4">
-            <div>
-                <InputLabel for="name" value="Nama" />
+        <form @submit.prevent="submit">
+            <div class="field">
+                <InputLabel for="name" value="Nama Lengkap" />
                 <TextInput
                     id="name"
                     type="text"
-                    class="mt-1 block w-full rounded-xl"
+                    class="auth-input"
                     v-model="form.name"
+                    placeholder="Masukkan nama kamu"
                     required
                     autofocus
                     autocomplete="name"
                 />
-                <InputError class="mt-2" :message="form.errors.name" />
+                <InputError class="auth-error" :message="form.errors.name" />
             </div>
 
-            <div>
+            <div class="field">
                 <InputLabel for="email" value="Email" />
                 <TextInput
                     id="email"
                     type="email"
-                    class="mt-1 block w-full rounded-xl"
+                    class="auth-input"
                     v-model="form.email"
+                    placeholder="contoh@email.com"
                     required
                     autocomplete="username"
                 />
-                <InputError class="mt-2" :message="form.errors.email" />
+                <InputError class="auth-error" :message="form.errors.email" />
             </div>
 
-            <div>
+            <div class="field">
                 <InputLabel for="password" value="Password" />
                 <TextInput
                     id="password"
                     type="password"
-                    class="mt-1 block w-full rounded-xl"
+                    class="auth-input"
                     v-model="form.password"
+                    placeholder="Buat password"
                     required
                     autocomplete="new-password"
                 />
-                <InputError class="mt-2" :message="form.errors.password" />
+                <InputError class="auth-error" :message="form.errors.password" />
             </div>
 
-            <div>
+            <div class="field">
                 <InputLabel for="password_confirmation" value="Konfirmasi Password" />
                 <TextInput
                     id="password_confirmation"
                     type="password"
-                    class="mt-1 block w-full rounded-xl"
+                    class="auth-input"
                     v-model="form.password_confirmation"
+                    placeholder="Ulangi password"
                     required
                     autocomplete="new-password"
                 />
-                <InputError class="mt-2" :message="form.errors.password_confirmation" />
+                <InputError class="auth-error" :message="form.errors.password_confirmation" />
             </div>
 
-            <PrimaryButton
-                class="w-full items-center justify-center rounded-xl !bg-emerald-600 py-3 text-sm hover:!bg-emerald-700"
+            <button
+                type="submit"
+                class="auth-button"
                 :class="{ 'opacity-50': form.processing }"
                 :disabled="form.processing"
             >
-                Daftar
-            </PrimaryButton>
+                {{ form.processing ? 'Membuat akun...' : 'Buat Akun →' }}
+            </button>
 
-            <p class="pt-1 text-center text-sm text-gray-500">
+            <p class="auth-footer">
                 Sudah punya akun?
-                <Link href="/login" class="font-medium text-emerald-600 hover:underline">Masuk di sini</Link>
+                <Link :href="route('login')">Masuk di sini</Link>
             </p>
         </form>
     </GuestLayout>
 </template>
+
+<style scoped>
+.auth-heading { margin-bottom: 2px; }
+.welcome-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 17px;
+    border-radius: 14px;
+    background: #ecfdf5;
+    font-size: 19px;
+}
+</style>

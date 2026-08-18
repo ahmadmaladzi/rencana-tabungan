@@ -3,7 +3,6 @@ import Checkbox from '@/Components/Checkbox.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
@@ -29,58 +28,95 @@ const submit = () => {
     <GuestLayout>
         <Head title="Masuk" />
 
-        <h1 class="mb-1 text-center text-xl font-bold text-gray-800">Selamat Datang Kembali</h1>
-        <p class="mb-6 text-center text-sm text-gray-500">Masuk untuk melanjutkan rencana tabunganmu</p>
+        <div class="auth-heading">
+            <div class="welcome-icon">👋</div>
+            <div class="auth-title">Selamat datang kembali</div>
+            <p class="auth-subtitle">
+                Masuk untuk melanjutkan rencana tabunganmu.
+            </p>
+        </div>
 
-        <div v-if="status" class="mb-4 text-sm font-medium text-emerald-600">
+        <div v-if="status" class="status-message">
             {{ status }}
         </div>
 
-        <form @submit.prevent="submit" class="space-y-4">
-            <div>
+        <form @submit.prevent="submit">
+            <div class="field">
                 <InputLabel for="email" value="Email" />
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full rounded-xl"
-                    v-model="form.email"
-                    required
-                    autofocus
-                    autocomplete="username"
-                />
-                <InputError class="mt-2" :message="form.errors.email" />
+                <div class="input-wrap">
+                    <TextInput
+                        id="email"
+                        type="email"
+                        class="auth-input"
+                        v-model="form.email"
+                        placeholder="contoh@email.com"
+                        required
+                        autofocus
+                        autocomplete="username"
+                    />
+                </div>
+                <InputError class="auth-error" :message="form.errors.email" />
             </div>
 
-            <div>
+            <div class="field">
                 <InputLabel for="password" value="Password" />
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full rounded-xl"
-                    v-model="form.password"
-                    required
-                    autocomplete="current-password"
-                />
-                <InputError class="mt-2" :message="form.errors.password" />
+                <div class="input-wrap">
+                    <TextInput
+                        id="password"
+                        type="password"
+                        class="auth-input"
+                        v-model="form.password"
+                        placeholder="Masukkan password"
+                        required
+                        autocomplete="current-password"
+                    />
+                </div>
+                <InputError class="auth-error" :message="form.errors.password" />
             </div>
 
-            <label class="flex items-center gap-2">
-                <Checkbox name="remember" v-model:checked="form.remember" />
-                <span class="text-sm text-gray-600">Ingat saya</span>
-            </label>
+            <div class="remember-row">
+                <label class="remember-label">
+                    <Checkbox name="remember" v-model:checked="form.remember" />
+                    <span>Ingat saya</span>
+                </label>
 
-            <PrimaryButton
-                class="w-full items-center justify-center rounded-xl !bg-emerald-600 py-3 text-sm hover:!bg-emerald-700"
+                <Link
+                    v-if="canResetPassword"
+                    :href="route('password.request')"
+                    class="forgot-link"
+                >
+                    Lupa password?
+                </Link>
+            </div>
+
+            <button
+                type="submit"
+                class="auth-button"
                 :class="{ 'opacity-50': form.processing }"
                 :disabled="form.processing"
             >
-                Masuk
-            </PrimaryButton>
+                {{ form.processing ? 'Memproses...' : 'Masuk ke Dashboard →' }}
+            </button>
 
-            <p class="pt-1 text-center text-sm text-gray-500">
+            <p class="auth-footer">
                 Belum punya akun?
-                <Link href="/register" class="font-medium text-emerald-600 hover:underline">Daftar di sini</Link>
+                <Link :href="route('register')">Buat akun gratis</Link>
             </p>
         </form>
     </GuestLayout>
 </template>
+
+<style scoped>
+.auth-heading { margin-bottom: 2px; }
+.welcome-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 17px;
+    border-radius: 14px;
+    background: #ecfdf5;
+    font-size: 19px;
+}
+</style>
