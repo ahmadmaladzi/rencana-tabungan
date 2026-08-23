@@ -5,71 +5,43 @@ import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import { Head, useForm, Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
-const form = useForm({
-    judul: '',
-    target_nominal: '',
-    target_tanggal: '',
-    foto: null,
-});
-
+const form = useForm({ judul: '', target_nominal: '', target_tanggal: '', foto: null });
 const preview = ref(null);
-
-const onFotoChange = (e) => {
-    const file = e.target.files[0];
-    form.foto = file;
-    preview.value = file ? URL.createObjectURL(file) : null;
-};
-
-const submit = () => {
-    form.post(route('tabungan.store'));
-};
+const onFotoChange = (e) => { const file = e.target.files[0]; form.foto = file; preview.value = file ? URL.createObjectURL(file) : null; };
+const submit = () => form.post(route('tabungan.store'));
+const rupiah = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(n) || 0);
 </script>
 
 <template>
-    <Head title="Buat Tabungan" />
-
+    <Head title="Buat Target Tabungan" />
     <AuthenticatedLayout>
-        <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">Buat Tabungan Baru</h2>
-        </template>
-
-        <div class="py-8">
-            <div class="mx-auto max-w-xl px-4 sm:px-6 lg:px-8">
-                <div class="rounded-2xl bg-white p-6 shadow-md">
+        <template #header><div><p class="text-xs font-black uppercase tracking-[0.2em] text-emerald-600">Target baru</p><h2 class="mt-1 text-2xl font-black tracking-tight text-slate-950">Buat rencana tabungan</h2></div></template>
+        <div class="mx-auto max-w-6xl">
+            <div class="grid overflow-hidden rounded-[32px] bg-white shadow-[0_25px_70px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/70 lg:grid-cols-[0.85fr_1.15fr]">
+                <section class="relative min-h-[600px] overflow-hidden bg-[#063f36] p-7 text-white sm:p-9">
+                    <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-400/15 blur-3xl"></div><div class="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-lime-300/10 blur-3xl"></div>
+                    <div class="relative flex h-full flex-col">
+                        <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-400/15 text-xl">🎯</span><div><p class="text-sm font-black">RencanaTabungan</p><p class="text-xs text-emerald-100/60">Tentukan tujuanmu</p></div></div>
+                        <h1 class="mt-12 text-4xl font-black leading-tight">Mulai dari<br><span class="text-emerald-300">satu tujuan.</span></h1>
+                        <p class="mt-4 max-w-sm text-sm leading-6 text-emerald-50/70">Buat target yang jelas supaya setiap kali menabung terasa seperti satu langkah nyata menuju sesuatu yang kamu inginkan.</p>
+                        <div class="mt-auto rounded-[26px] bg-white/10 p-5 ring-1 ring-white/10 backdrop-blur">
+                            <p class="text-xs font-bold uppercase tracking-wider text-emerald-100/50">Live preview</p><div class="mt-4 flex items-center gap-4"><div class="h-20 w-24 overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10"><img v-if="preview" :src="preview" class="h-full w-full object-cover" /><div v-else class="grid h-full place-items-center text-2xl">🌱</div></div><div class="min-w-0"><p class="truncate text-lg font-black">{{ form.judul || 'Nama targetmu' }}</p><p class="mt-1 text-xs text-emerald-100/60">{{ form.target_tanggal || 'Tentukan tanggal' }}</p><p class="mt-2 text-sm font-bold text-emerald-300">{{ rupiah(form.target_nominal) }}</p></div></div>
+                        </div>
+                    </div>
+                </section>
+                <section class="p-6 sm:p-9">
                     <form @submit.prevent="submit" class="space-y-5">
-                        <div>
-                            <InputLabel for="judul" value="Judul Tabungan" />
-                            <TextInput id="judul" v-model="form.judul" type="text" class="mt-1 block w-full" placeholder="Contoh: Liburan ke Bali" />
-                            <InputError :message="form.errors.judul" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <InputLabel for="target_nominal" value="Target Nominal (Rp)" />
-                            <TextInput id="target_nominal" v-model="form.target_nominal" type="number" min="1" class="mt-1 block w-full" placeholder="5000000" />
-                            <InputError :message="form.errors.target_nominal" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <InputLabel for="target_tanggal" value="Target Tanggal Tercapai" />
-                            <TextInput id="target_tanggal" v-model="form.target_tanggal" type="date" class="mt-1 block w-full" />
-                            <InputError :message="form.errors.target_tanggal" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <InputLabel for="foto" value="Foto" />
-                            <input id="foto" type="file" accept="image/*" @change="onFotoChange" class="mt-1 block w-full text-sm text-gray-600" />
-                            <InputError :message="form.errors.foto" class="mt-2" />
-                            <img v-if="preview" :src="preview" class="mt-3 h-32 w-full rounded-lg object-cover" />
-                        </div>
-
-                        <div class="flex items-center gap-3 pt-2">
-                            <PrimaryButton :disabled="form.processing">Simpan</PrimaryButton>
-                            <Link :href="route('tabungan.index')" class="text-sm text-gray-500 hover:underline">Batal</Link>
-                        </div>
+                        <div class="mb-2"><h3 class="text-lg font-black text-slate-950">Detail target</h3><p class="mt-1 text-sm text-slate-500">Isi informasi sederhana tentang tujuan yang ingin kamu capai.</p></div>
+                        <div><InputLabel for="judul" value="Nama target" /><TextInput id="judul" v-model="form.judul" type="text" class="mt-2 block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3.5 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" placeholder="Contoh: Laptop Baru" /><InputError :message="form.errors.judul" class="mt-2" /></div>
+                        <div><InputLabel for="target_nominal" value="Target nominal" /><div class="relative mt-2"><span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">Rp</span><TextInput id="target_nominal" v-model="form.target_nominal" type="number" min="1" class="block w-full rounded-2xl border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 font-bold focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" placeholder="5000000" /></div><InputError :message="form.errors.target_nominal" class="mt-2" /></div>
+                        <div><InputLabel for="target_tanggal" value="Target tanggal tercapai" /><TextInput id="target_tanggal" v-model="form.target_tanggal" type="date" class="mt-2 block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3.5 font-semibold focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" /><InputError :message="form.errors.target_tanggal" class="mt-2" /></div>
+                        <div><InputLabel for="foto" value="Foto target (opsional)" /><label for="foto" class="mt-2 flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40"><div class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white text-xl shadow-sm">🖼️</div><div><p class="text-sm font-bold text-slate-800">Pilih foto</p><p class="mt-0.5 text-xs text-slate-400">Gunakan gambar yang bikin targetmu terasa nyata.</p></div><input id="foto" type="file" accept="image/*" @change="onFotoChange" class="hidden" /></label><InputError :message="form.errors.foto" class="mt-2" /></div>
+                        <div class="rounded-2xl bg-slate-50 p-4 text-xs leading-5 text-slate-500"><span class="font-bold text-slate-700">Catatan:</span> nominal dan tanggal bisa kamu ubah lagi nanti melalui menu Edit.</div>
+                        <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center"><Link :href="route('tabungan.index')" class="rounded-2xl px-5 py-3 text-center text-sm font-bold text-slate-500 hover:bg-slate-50">Batal</Link><PrimaryButton :disabled="form.processing" class="!rounded-2xl !px-6 !py-3.5 !font-black">{{ form.processing ? 'Menyimpan...' : 'Simpan Target →' }}</PrimaryButton></div>
                     </form>
-                </div>
+                </section>
             </div>
         </div>
     </AuthenticatedLayout>

@@ -11,7 +11,7 @@ import { Link } from '@inertiajs/vue3';
         <div class="auth-frame">
             <section class="brand-panel">
                 <Link href="/" class="brand">
-                    <span class="brand-mark">R</span>
+                    <img src="/images/logo.png" alt="RencanaTabungan" class="h-10 w-10 object-contain" />
                     <span class="brand-text">Rencana<span>Tabungan</span></span>
                 </Link>
 

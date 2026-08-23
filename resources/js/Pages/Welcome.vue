@@ -47,9 +47,7 @@ const scrollToSection = (id) => {
 
                 <Link href="/" class="brand">
 
-                    <span class="brand-logo">
-                        R
-                    </span>
+                  <img src="/images/logo.png" alt="RencanaTabungan" class="h-10 w-10 object-contain" />
 
                     <span class="brand-name">
                         Rencana<span>Tabungan</span>
@@ -241,7 +239,7 @@ const scrollToSection = (id) => {
                             -->
 
                             <img
-                                src="/images/hero.jpg"
+                                src="/images/menabung.jfif"
                                 alt="Foto utama RencanaTabungan"
                                 class="hero-image"
                             />
