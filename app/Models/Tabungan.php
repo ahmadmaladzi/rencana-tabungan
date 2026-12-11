@@ -48,7 +48,9 @@ class Tabungan extends Model
 
     public function getFotoUrlAttribute(): ?string
     {
-        return $this->foto ? asset('storage/' . $this->foto) : null;
+        // Pakai URL relatif supaya gambar tetap tampil di host/port apa pun
+        // (localhost:8000, vhost Laragon, IP LAN, dsb).
+        return $this->foto ? '/storage/' . ltrim($this->foto, '/') : null;
     }
 
     // Cek & update status tercapai/belum berdasarkan total tabungan saat ini

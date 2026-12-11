@@ -5,7 +5,9 @@ import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import { Head, useForm, Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
+
+const MAX_FOTO_BYTES = 2 * 1024 * 1024; // 2 MB
 
 const props = defineProps({
     tabungan: Object,
@@ -20,14 +22,54 @@ const form = useForm({
 });
 
 const preview = ref(props.tabungan.foto_url);
+const fileInput = ref(null);
+const fileMeta = ref(null);
+const clientError = ref(null);
+
+const sizeLabel = (bytes) => (bytes >= 1024 * 1024
+    ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+
+const revokePreview = () => {
+    if (preview.value && preview.value.startsWith('blob:')) URL.revokeObjectURL(preview.value);
+};
 
 const onFotoChange = (e) => {
     const file = e.target.files[0];
+    revokePreview();
+    clientError.value = null;
+
+    if (!file) {
+        form.foto = null;
+        fileMeta.value = null;
+        preview.value = props.tabungan.foto_url;
+        return;
+    }
+
     form.foto = file;
-    if (file) preview.value = URL.createObjectURL(file);
+    preview.value = URL.createObjectURL(file);
+    fileMeta.value = { name: file.name, sizeLabel: sizeLabel(file.size) };
+
+    if (file.size > MAX_FOTO_BYTES) {
+        clientError.value = 'Ukuran foto maksimal 2 MB. Silakan pilih foto yang lebih kecil.';
+    }
 };
 
+const removeFoto = () => {
+    revokePreview();
+    form.foto = null;
+    fileMeta.value = null;
+    clientError.value = null;
+    preview.value = props.tabungan.foto_url;
+    if (fileInput.value) fileInput.value.value = '';
+};
+
+const fotoError = computed(() => clientError.value || form.errors.foto);
+
+onBeforeUnmount(revokePreview);
+
 const submit = () => {
+    if (clientError.value) return;
     form.post(route('tabungan.update', props.tabungan.id));
 };
 </script>
@@ -71,9 +113,27 @@ const submit = () => {
 
                         <div>
                             <InputLabel for="foto" value="Foto (kosongkan jika tidak diubah)" />
-                            <input id="foto" type="file" accept="image/*" @change="onFotoChange" class="mt-1 block w-full text-sm text-gray-600" />
-                            <InputError :message="form.errors.foto" class="mt-2" />
-                            <img v-if="preview" :src="preview" class="mt-3 h-32 w-full rounded-lg object-cover" />
+                            <label for="foto" class="mt-1 block cursor-pointer rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40">
+                                <div v-if="fileMeta" class="flex items-center gap-4">
+                                    <img v-if="preview" :src="preview" alt="Pratinjau foto" class="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-gray-200" />
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-sm font-bold text-gray-800">{{ fileMeta.name }}</p>
+                                        <p class="mt-0.5 text-xs text-gray-400">{{ fileMeta.sizeLabel }} · Klik untuk ganti foto</p>
+                                    </div>
+                                    <button type="button" class="shrink-0 rounded-lg bg-rose-50 px-3 py-2 text-xs font-black text-rose-600 transition hover:bg-rose-100" @click.prevent.stop="removeFoto">Hapus</button>
+                                </div>
+                                <div v-else class="flex items-center gap-4">
+                                    <img v-if="preview" :src="preview" alt="Foto saat ini" class="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-gray-200" />
+                                    <div v-else class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white text-xl shadow-sm">🖼️</div>
+                                    <div>
+                                        <p class="text-sm font-bold text-gray-800">{{ preview ? 'Klik untuk ganti foto' : 'Pilih foto' }}</p>
+                                        <p class="mt-0.5 text-xs text-gray-400">{{ preview ? 'Foto saat ini masih dipakai.' : 'Gunakan gambar yang bikin targetmu terasa nyata.' }}</p>
+                                    </div>
+                                </div>
+                                <input id="foto" ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" @change="onFotoChange" class="hidden" />
+                            </label>
+                            <p class="mt-2 text-xs text-gray-400">Format JPG, PNG, atau WEBP · Maksimal 2 MB</p>
+                            <InputError :message="fotoError" class="mt-2" />
                         </div>
 
                         <div class="flex items-center gap-3 pt-2">

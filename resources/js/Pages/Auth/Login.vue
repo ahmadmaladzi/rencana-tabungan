@@ -59,14 +59,14 @@ const submit = () => {
             </div>
 
             <div class="field">
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" value="Kata Sandi" />
                 <div class="input-wrap">
                     <TextInput
                         id="password"
                         type="password"
                         class="auth-input"
                         v-model="form.password"
-                        placeholder="Masukkan password"
+                        placeholder="Masukkan kata sandi"
                         required
                         autocomplete="current-password"
                     />
@@ -85,7 +85,7 @@ const submit = () => {
                     :href="route('password.request')"
                     class="forgot-link"
                 >
-                    Lupa password?
+                    Lupa kata sandi?
                 </Link>
             </div>
 

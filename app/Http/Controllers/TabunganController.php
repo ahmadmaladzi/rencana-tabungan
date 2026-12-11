@@ -39,8 +39,8 @@ class TabunganController extends Controller
             'judul' => 'required|string|max:255',
             'target_nominal' => 'required|numeric|min:1',
             'target_tanggal' => 'required|date|after_or_equal:today',
-            'foto' => 'nullable|image|max:2048', // max 2MB
-        ]);
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048', // max 2MB
+        ], $this->validationMessages());
 
         if ($request->hasFile('foto')) {
             $validated['foto'] = $request->file('foto')->store('tabungan', 'public');
@@ -75,8 +75,8 @@ class TabunganController extends Controller
             'judul' => 'required|string|max:255',
             'target_nominal' => 'required|numeric|min:1',
             'target_tanggal' => 'required|date',
-            'foto' => 'nullable|image|max:2048',
-        ]);
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], $this->validationMessages());
 
         if ($request->hasFile('foto')) {
             if ($tabungan->foto) {
@@ -101,6 +101,18 @@ class TabunganController extends Controller
         $tabungan->delete();
 
         return redirect()->route('tabungan.index')->with('success', 'Tabungan berhasil dihapus.');
+    }
+
+    // Pesan validasi khusus foto (lebih ramah dibanding pesan bawaan)
+    private function validationMessages(): array
+    {
+        return [
+            'foto.image' => 'Foto harus berupa gambar.',
+            'foto.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
+            'foto.max' => 'Ukuran foto maksimal 2 MB (2048 KB).',
+            'foto.uploaded' => 'Foto gagal diunggah, silakan coba lagi.',
+            'target_tanggal.after_or_equal' => 'Target tanggal tidak boleh sebelum hari ini.',
+        ];
     }
 
     // Pastikan user cuma bisa edit/hapus tabungan miliknya sendiri

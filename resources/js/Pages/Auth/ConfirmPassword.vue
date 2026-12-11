@@ -2,7 +2,6 @@
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 
@@ -19,37 +18,56 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Confirm Password" />
+        <Head title="Konfirmasi Kata Sandi" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            This is a secure area of the application. Please confirm your
-            password before continuing.
+        <div class="auth-heading">
+            <div class="welcome-icon">🛡️</div>
+            <div class="auth-title">Konfirmasi kata sandi</div>
+            <p class="auth-subtitle">
+                Ini area aman aplikasi. Silakan konfirmasi kata sandimu
+                sebelum melanjutkan.
+            </p>
         </div>
 
         <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="password" value="Password" />
+            <div class="field">
+                <InputLabel for="password" value="Kata Sandi" />
                 <TextInput
                     id="password"
                     type="password"
-                    class="mt-1 block w-full"
+                    class="auth-input"
                     v-model="form.password"
+                    placeholder="Masukkan kata sandi"
                     required
                     autocomplete="current-password"
                     autofocus
                 />
-                <InputError class="mt-2" :message="form.errors.password" />
+                <InputError class="auth-error" :message="form.errors.password" />
             </div>
 
-            <div class="mt-4 flex justify-end">
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Confirm
-                </PrimaryButton>
-            </div>
+            <button
+                type="submit"
+                class="auth-button"
+                :class="{ 'opacity-50': form.processing }"
+                :disabled="form.processing"
+            >
+                {{ form.processing ? 'Memeriksa...' : 'Konfirmasi →' }}
+            </button>
         </form>
     </GuestLayout>
 </template>
+
+<style scoped>
+.auth-heading { margin-bottom: 22px; }
+.welcome-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 17px;
+    border-radius: 14px;
+    background: #ecfdf5;
+    font-size: 19px;
+}
+</style>

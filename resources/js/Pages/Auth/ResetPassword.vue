@@ -2,9 +2,8 @@
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
     email: {
@@ -33,69 +32,88 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Reset Password" />
+        <Head title="Reset Kata Sandi" />
+
+        <div class="auth-heading">
+            <div class="welcome-icon">🔒</div>
+            <div class="auth-title">Buat kata sandi baru</div>
+            <p class="auth-subtitle">
+                Masukkan kata sandi baru untuk akunmu. Pastikan mudah kamu
+                ingat tetapi tetap aman.
+            </p>
+        </div>
 
         <form @submit.prevent="submit">
-            <div>
+            <div class="field">
                 <InputLabel for="email" value="Email" />
-
                 <TextInput
                     id="email"
                     type="email"
-                    class="mt-1 block w-full"
+                    class="auth-input"
                     v-model="form.email"
                     required
                     autofocus
                     autocomplete="username"
                 />
-
-                <InputError class="mt-2" :message="form.errors.email" />
+                <InputError class="auth-error" :message="form.errors.email" />
             </div>
 
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-
+            <div class="field">
+                <InputLabel for="password" value="Kata Sandi Baru" />
                 <TextInput
                     id="password"
                     type="password"
-                    class="mt-1 block w-full"
+                    class="auth-input"
                     v-model="form.password"
+                    placeholder="Masukkan kata sandi baru"
                     required
                     autocomplete="new-password"
                 />
-
-                <InputError class="mt-2" :message="form.errors.password" />
+                <InputError class="auth-error" :message="form.errors.password" />
             </div>
 
-            <div class="mt-4">
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirm Password"
-                />
-
+            <div class="field">
+                <InputLabel for="password_confirmation" value="Konfirmasi Kata Sandi" />
                 <TextInput
                     id="password_confirmation"
                     type="password"
-                    class="mt-1 block w-full"
+                    class="auth-input"
                     v-model="form.password_confirmation"
+                    placeholder="Ulangi kata sandi baru"
                     required
                     autocomplete="new-password"
                 />
-
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
-                />
+                <InputError class="auth-error" :message="form.errors.password_confirmation" />
             </div>
 
-            <div class="mt-4 flex items-center justify-end">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Reset Password
-                </PrimaryButton>
-            </div>
+            <button
+                type="submit"
+                class="auth-button"
+                :class="{ 'opacity-50': form.processing }"
+                :disabled="form.processing"
+            >
+                {{ form.processing ? 'Menyimpan...' : 'Simpan Kata Sandi Baru →' }}
+            </button>
+
+            <p class="auth-footer">
+                Ingat kata sandimu?
+                <Link :href="route('login')">Masuk di sini</Link>
+            </p>
         </form>
     </GuestLayout>
 </template>
+
+<style scoped>
+.auth-heading { margin-bottom: 22px; }
+.welcome-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 17px;
+    border-radius: 14px;
+    background: #ecfdf5;
+    font-size: 19px;
+}
+</style>

@@ -62,13 +62,13 @@ const submit = () => {
             </div>
 
             <div class="field">
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" value="Kata Sandi" />
                 <TextInput
                     id="password"
                     type="password"
                     class="auth-input"
                     v-model="form.password"
-                    placeholder="Buat password"
+                    placeholder="Buat kata sandi"
                     required
                     autocomplete="new-password"
                 />
@@ -76,13 +76,13 @@ const submit = () => {
             </div>
 
             <div class="field">
-                <InputLabel for="password_confirmation" value="Konfirmasi Password" />
+                <InputLabel for="password_confirmation" value="Konfirmasi Kata Sandi" />
                 <TextInput
                     id="password_confirmation"
                     type="password"
                     class="auth-input"
                     v-model="form.password_confirmation"
-                    placeholder="Ulangi password"
+                    placeholder="Ulangi kata sandi"
                     required
                     autocomplete="new-password"
                 />

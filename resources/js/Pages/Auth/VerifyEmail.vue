@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from 'vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -23,39 +22,52 @@ const verificationLinkSent = computed(
 
 <template>
     <GuestLayout>
-        <Head title="Email Verification" />
+        <Head title="Verifikasi Email" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            Thanks for signing up! Before getting started, could you verify your
-            email address by clicking on the link we just emailed to you? If you
-            didn't receive the email, we will gladly send you another.
+        <div class="auth-heading">
+            <div class="welcome-icon">✉️</div>
+            <div class="auth-title">Verifikasi emailmu</div>
+            <p class="auth-subtitle">
+                Terima kasih sudah mendaftar! Sebelum mulai, silakan verifikasi
+                alamat emailmu dengan mengklik tautan yang baru kami kirimkan.
+                Jika belum menerima email, kami akan mengirimkannya lagi.
+            </p>
         </div>
 
-        <div
-            class="mb-4 text-sm font-medium text-green-600"
-            v-if="verificationLinkSent"
-        >
-            A new verification link has been sent to the email address you
-            provided during registration.
+        <div v-if="verificationLinkSent" class="status-message">
+            Tautan verifikasi baru telah dikirim ke alamat email yang kamu
+            daftarkan.
         </div>
 
         <form @submit.prevent="submit">
-            <div class="mt-4 flex items-center justify-between">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Resend Verification Email
-                </PrimaryButton>
+            <button
+                type="submit"
+                class="auth-button"
+                :class="{ 'opacity-50': form.processing }"
+                :disabled="form.processing"
+            >
+                {{ form.processing ? 'Mengirim...' : 'Kirim Ulang Email Verifikasi →' }}
+            </button>
 
-                <Link
-                    :href="route('logout')"
-                    method="post"
-                    as="button"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >Log Out</Link
-                >
-            </div>
+            <p class="auth-footer">
+                Sudah verifikasi?
+                <Link :href="route('logout')" method="post" as="button">Keluar</Link>
+            </p>
         </form>
     </GuestLayout>
 </template>
+
+<style scoped>
+.auth-heading { margin-bottom: 22px; }
+.welcome-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 17px;
+    border-radius: 14px;
+    background: #ecfdf5;
+    font-size: 19px;
+}
+</style>

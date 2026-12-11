@@ -5,7 +5,7 @@ import { Link } from '@inertiajs/vue3';
 const showingNavigationDropdown = ref(false);
 
 const navItems = [
-    { label: 'Dashboard', route: 'home', match: 'home', icon: 'home' },
+    { label: 'Beranda', route: 'home', match: 'home', icon: 'home' },
     { label: 'Target Saya', route: 'tabungan.index', match: 'tabungan.*', icon: 'target' },
     { label: 'Menabung', route: 'menabung.create', match: 'menabung.*', icon: 'money' },
     { label: 'Profil', route: 'profile.edit', match: 'profile.edit', icon: 'user' },
